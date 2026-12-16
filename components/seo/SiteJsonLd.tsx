@@ -1,6 +1,9 @@
 import {
   INSTAGRAM_URL,
   SITE_BRAND,
+  SITE_CREATOR_NAME,
+  SITE_CREATOR_ROLE,
+  SITE_CREATOR_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_SHORT_NAME,
@@ -11,6 +14,7 @@ import {
 export function SiteJsonLd() {
   const base = getSiteUrl();
   const orgId = `${base}/#organization`;
+  const creatorId = `${SITE_CREATOR_URL}/#person`;
 
   const graph = [
     {
@@ -26,7 +30,6 @@ export function SiteJsonLd() {
       areaServed: [
         { "@type": "Country", name: "Argentina" },
         { "@type": "Country", name: "España" },
-        { "@type": "AdministrativeArea", name: "Ciudad Autónoma de Buenos Aires" },
       ],
       availableLanguage: ["es", "es-AR", "es-ES"],
     },
@@ -57,12 +60,13 @@ export function SiteJsonLd() {
           url: WHATSAPP_URL,
         },
       ],
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Ciudad Autónoma de Buenos Aires",
-        addressRegion: "CABA",
-        addressCountry: "AR",
-      },
+    },
+    {
+      "@type": "Person",
+      "@id": creatorId,
+      name: SITE_CREATOR_NAME,
+      url: SITE_CREATOR_URL,
+      jobTitle: SITE_CREATOR_ROLE,
     },
     {
       "@type": "WebSite",
@@ -73,6 +77,18 @@ export function SiteJsonLd() {
       description: SITE_DESCRIPTION,
       inLanguage: ["es-AR", "es-ES", "es"],
       publisher: { "@id": orgId },
+      creator: { "@id": creatorId },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${base}/#webpage`,
+      url: base,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: "es",
+      isPartOf: { "@id": `${base}/#website` },
+      about: { "@id": `${base}/#professional` },
+      creator: { "@id": creatorId },
     },
   ];
 

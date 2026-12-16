@@ -8,7 +8,7 @@ export const SITE_SHORT_NAME = "Thompson Lorena";
 export const SITE_BRAND = "TL Consultora Psicológica";
 
 export const SITE_DESCRIPTION =
-  "Consultora psicológica Thompson Lorena: counseling y acompañamiento en español. Sesiones online para Argentina, España y Latinoamérica; presencial en Microcentro (CABA). Desarrollo personal y bienestar emocional.";
+  "Consultora psicológica Thompson Lorena: counseling y acompañamiento en español. Sesiones online para Argentina, España y Latinoamérica. Desarrollo personal y bienestar emocional.";
 
 /** Palabras clave orientadas a búsquedas en español (AR / ES / hispanohablantes). */
 export const SITE_KEYWORDS = [
@@ -29,7 +29,6 @@ export const SITE_KEYWORDS = [
   "bienestar emocional",
   "Buenos Aires",
   "CABA",
-  "Microcentro",
   "Madrid",
   "Barcelona",
   "España",
@@ -41,6 +40,11 @@ export const SITE_KEYWORDS = [
 export const GOOGLE_SITE_VERIFICATION =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
   "JmrhmdhDKyw6WoNNMPbVGIMsYkHYDIlOnG1KD0RX1dM";
+
+/** Crédito del sitio: visible en el footer y en datos estructurados. */
+export const SITE_CREATOR_NAME = "Lucas Riera";
+export const SITE_CREATOR_URL = "https://www.lucasriera.com";
+export const SITE_CREATOR_ROLE = "Desarrollador web";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/tlconsultorapsicologica/";
 export const WHATSAPP_URL = "https://wa.me/5491123663477";

@@ -80,7 +80,7 @@ export function OgShareElement(): ReactElement {
               'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
           }}
         >
-          Sesiones virtuales y presenciales · Microcentro, CABA
+          Sesiones online para Argentina, España y Latinoamérica
         </p>
       </div>
     </div>

@@ -20,15 +20,14 @@ import {
   rem,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { PRESENTACION_VIDEO_SRC } from "@/lib/media";
-import { INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/seo";
+import { PRESENTACION_POSTER_SRC, PRESENTACION_VIDEO_SRC } from "@/lib/media";
+import { INSTAGRAM_URL, SITE_CREATOR_URL, WHATSAPP_URL } from "@/lib/seo";
 import {
   IconBrandInstagram,
   IconBrandWhatsapp,
   IconCalendarEvent,
   IconHeartHandshake,
   IconLeaf,
-  IconMapPin,
   IconMessageCircleHeart,
   IconPlayerPlayFilled,
   IconSparkles,
@@ -36,8 +35,30 @@ import {
   IconUsersGroup,
 } from "@tabler/icons-react";
 
-const WHATSAPP_FAB_TEXT = "WhatsApp";
 const WHATSAPP_ARIA_PHONE = "11 2366-3477";
+
+const delicateStyle = {
+  fontFamily: "var(--font-cormorant), Georgia, serif",
+  fontWeight: 400,
+  fontSize: rem(16),
+  letterSpacing: "0.02em",
+  lineHeight: 1.45,
+} as const;
+
+const kickerStyle = {
+  fontFamily: "var(--font-manrope), system-ui, sans-serif",
+  fontSize: rem(13),
+  fontWeight: 700,
+  letterSpacing: "0.06em",
+  lineHeight: 1.2,
+  textTransform: "uppercase",
+} as const;
+
+const fineSansStyle = {
+  ...kickerStyle,
+  fontWeight: 400,
+  textTransform: "none",
+} as const;
 
 const NAV = [
   { label: "La Consultora", href: "#consultora" },
@@ -110,17 +131,41 @@ const TESTIMONIOS = [
 const FAQ_ITEMS = [
   {
     q: "¿Qué es el Counseling o Consultoría Psicológica?",
-    a: "El Counseling es una disciplina que brinda acompañamiento profesional mediante la escucha activa, la reflexión y el apoyo emocional. Se enfoca en personas que buscan superar bloqueos, desarrollar sus potenciales o atravesar procesos de cambio, centrándose siempre en el momento presente ('El poder de transformación está en el HOY')",
+    a: [
+      "El Counseling es una disciplina que brinda acompañamiento profesional mediante la escucha activa, la reflexión y el apoyo emocional.",
+      "Se enfoca en personas que buscan superar bloqueos, desarrollar sus potenciales o atravesar procesos de cambio, centrándose siempre en el momento presente ('El poder de transformación está en el HOY')",
+    ],
   },
   {
     q: "¿Cómo es la modalidad de las sesiones?",
-    a: "Podés elegir la modalidad virtual. Se acuerda según tu disponibilidad y objetivos.",
+    a: [
+      "Podés elegir la modalidad virtual.",
+      "Se acuerda según tu disponibilidad y objetivos.",
+    ],
   },
   {
     q: "¿Cuánto dura el proceso de acompañamiento?",
-    a: "El tiempo de acompañamiento es único para cada persona. Mi filosofía de trabajo se basa en la premisa 'Tu proceso, tu ritmo'. No hay fórmulas mágicas, trabajaremos juntos el tiempo que necesites para potenciar tus recursos y alcanzar el bienestar que buscás.",
+    a: [
+      "El tiempo de acompañamiento es único para cada persona. Mi filosofía de trabajo se basa en la premisa 'Tu proceso, tu ritmo'.",
+      "No hay fórmulas mágicas, trabajaremos juntos el tiempo que necesites para potenciar tus recursos y alcanzar el bienestar que buscás.",
+    ],
   },
 ];
+
+function ContactoTexto({ texto }: { texto: string }) {
+  const corte = texto.indexOf(":");
+  if (corte === -1) return texto;
+  return (
+    <>
+      <Text span fw={700} style={{ fontSize: "inherit", letterSpacing: "inherit" }}>
+        {texto.slice(0, corte + 1)}
+      </Text>
+      <Text span fw={400} style={{ fontSize: "inherit", letterSpacing: "inherit" }}>
+        {texto.slice(corte + 1)}
+      </Text>
+    </>
+  );
+}
 
 function VioletInTitle({
   children,
@@ -169,23 +214,68 @@ export default function Home() {
   const [menu, menuHandlers] = useDisclosure(false);
   const [consultoraVideoPlaying, setConsultoraVideoPlaying] = useState(false);
   const consultoraVideoRef = useRef<HTMLVideoElement>(null);
+  const procesoRef = useRef<HTMLDivElement>(null);
+  const [procesoVisible, setProcesoVisible] = useState(false);
+  const areasRef = useRef<HTMLDivElement>(null);
+  const [areasVisible, setAreasVisible] = useState(false);
+  const testimoniosRef = useRef<HTMLDivElement>(null);
+  const [testimoniosVisible, setTestimoniosVisible] = useState(false);
 
   useEffect(() => {
-    const el = consultoraVideoRef.current;
-    if (!el) return;
-    if (consultoraVideoPlaying) {
-      void el.play().catch(() => {});
-    } else {
-      el.pause();
-      el.currentTime = 0;
-    }
-  }, [consultoraVideoPlaying]);
+    const node = procesoRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setProcesoVisible(true);
+        observer.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
-  const showConsultoraFirstFrame = (video: HTMLVideoElement) => {
-    if (consultoraVideoPlaying) return;
-    if (video.readyState >= 1) {
-      video.currentTime = 0.001;
+  useEffect(() => {
+    const node = areasRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setAreasVisible(true);
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const node = testimoniosRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setTestimoniosVisible(true);
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const playConsultoraVideo = () => {
+    const video = consultoraVideoRef.current;
+    if (!video) return;
+    setConsultoraVideoPlaying(true);
+    if (!video.getAttribute("src")) {
+      video.preload = "auto";
+      video.src = PRESENTACION_VIDEO_SRC;
     }
+    video.muted = false;
+    void video.play().catch(() => {});
   };
 
   return (
@@ -197,28 +287,16 @@ export default function Home() {
         <Box className="site-orb site-orb-c" />
       </Box>
 
-      <Box
-        component="header"
-        w="100%"
-        pos="sticky"
-        top={0}
-        style={{
-          zIndex: 90,
-          borderBottom: "1px solid rgba(80, 70, 120, 0.14)",
-          backgroundColor: "rgba(255, 255, 255, 0.76)",
-          backdropFilter: "blur(14px) saturate(1.05)",
-          WebkitBackdropFilter: "blur(14px) saturate(1.05)",
-        }}
-      >
-        <Container fluid px={{ base: "xs", sm: "md", md: "xl" }} py={{ base: "sm", md: "md" }}>
-          <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
+      <Box component="header" w="100%" pos="sticky" top={0} className="tl-header">
+        <Container fluid px={{ base: "sm", md: "xl" }} py={{ base: 8, md: 10 }}>
+          <Group justify="space-between" align="center" wrap="nowrap" gap="sm">
             <Anchor
               href="#inicio"
               underline="never"
               c="slate.9"
               style={{ minWidth: 0, flex: "1 1 auto" }}
             >
-              <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+              <Group gap="sm" wrap="nowrap" align="center" style={{ minWidth: 0 }}>
                 <Image
                   src="/logo.PNG"
                   alt="Thompson Lorena"
@@ -226,45 +304,57 @@ export default function Home() {
                   height={40}
                   sizes="(max-width: 480px) 110px, 142px"
                   style={{
-                    height: "clamp(32px, 8vw, 40px)",
+                    height: "clamp(30px, 7vw, 36px)",
                     width: "auto",
-                    maxWidth: "min(142px, 38vw)",
+                    maxWidth: "min(132px, 36vw)",
                     borderRadius: 8,
                   }}
                   priority
                 />
-                <Box visibleFrom="sm">
+                <Box visibleFrom="sm" style={{ minWidth: 0 }}>
                   <Text
-                    fw={700}
-                    size="lg"
+                    fw={500}
                     c="slate.9"
-                    style={{ fontFamily: "var(--font-cormorant), serif" }}
+                    lh={1}
+                    style={{
+                      fontFamily: "var(--font-cormorant), Georgia, serif",
+                      fontSize: rem(26),
+                      letterSpacing: "0.01em",
+                      fontOpticalSizing: "auto",
+                    }}
                   >
                     Thompson Lorena
                   </Text>
-                  <Text size="xs" c="slate.6" tt="uppercase" lts={1.5}>
+                  <Text
+                    size="xs"
+                    c="slate.5"
+                    tt="uppercase"
+                    lh={1.2}
+                    style={{
+                      ...delicateStyle,
+                      fontSize: rem(11),
+                      letterSpacing: "0.16em",
+                      lineHeight: 1.2,
+                      marginTop: rem(3),
+                    }}
+                  >
                     Consultora Psicológica
                   </Text>
                 </Box>
               </Group>
             </Anchor>
 
-            <Group
-              gap="xs"
-              wrap="nowrap"
-              justify="flex-end"
-              style={{ marginLeft: "auto", flexShrink: 0 }}
-            >
-              <Group gap="lg" visibleFrom="md" wrap="nowrap">
+            <Group gap={4} wrap="nowrap" justify="flex-end" style={{ flexShrink: 0 }}>
+              <Group gap={2} visibleFrom="md" wrap="nowrap">
                 {NAV.map((item) => (
                   <Anchor
                     key={item.href}
                     href={item.href}
                     size="sm"
                     c="slate.7"
-                    fw={600}
+                    fw={500}
                     underline="never"
-                    className="nav-hover"
+                    className="tl-nav-link"
                   >
                     {item.label}
                   </Anchor>
@@ -274,10 +364,12 @@ export default function Home() {
               <Button
                 component="a"
                 href="#turnos"
-                size="md"
+                size="sm"
                 color="violetPop"
                 radius="xl"
                 visibleFrom="sm"
+                className="tl-nav-cta"
+                ml={{ base: 0, md: "sm" }}
               >
                 Turnos
               </Button>
@@ -287,6 +379,7 @@ export default function Home() {
                 hiddenFrom="md"
                 aria-label="Menú"
                 color="slate.7"
+                size="sm"
               />
             </Group>
           </Group>
@@ -297,14 +390,22 @@ export default function Home() {
         opened={menu}
         onClose={menuHandlers.close}
         position="right"
-        title="Secciones"
+        title="Menú"
         padding="md"
         hiddenFrom="md"
         size="min(100%, 20rem)"
+        radius="md"
       >
-        <Stack gap="sm">
+        <Stack gap={6}>
           {NAV.map((item) => (
-            <Anchor key={item.href} href={item.href} size="md" onClick={menuHandlers.close}>
+            <Anchor
+              key={item.href}
+              href={item.href}
+              size="md"
+              underline="never"
+              className="tl-nav-drawer-link"
+              onClick={menuHandlers.close}
+            >
               {item.label}
             </Anchor>
           ))}
@@ -314,6 +415,7 @@ export default function Home() {
             color="violetPop"
             size="md"
             fullWidth
+            mt="sm"
             onClick={menuHandlers.close}
           >
             Turnos
@@ -321,22 +423,11 @@ export default function Home() {
         </Stack>
       </Drawer>
 
-      <style>{`
-        .nav-hover {
-          border-bottom: 2px solid transparent;
-          padding-bottom: 2px;
-        }
-        .nav-hover:hover {
-          border-bottom-color: var(--mantine-color-violetPop-6) !important;
-          color: var(--mantine-color-slate-9) !important;
-        }
-      `}</style>
-
       <Box id="inicio" py={{ base: 28, sm: 40, md: 56 }} className="tl-hero-section">
         <Container size="lg" px={{ base: "xs", xs: "sm", md: "md" }}>
-          <Grid align="center" gap={{ base: "md", md: "xl" }}>
+          <Grid align="center" gap={{ base: "md", md: "xl" }} className="tl-hero-reveal">
             <Grid.Col span={{ base: 12, md: 7 }}>
-              <Stack gap="lg">
+              <Stack gap="lg" className="tl-hero-copy">
                 <Group gap="xs" wrap="wrap">
                   <Badge
                     color="electric"
@@ -344,13 +435,6 @@ export default function Home() {
                     leftSection={<IconCalendarEvent size={12} />}
                   >
                     Modalidad Virtual
-                  </Badge>
-                  <Badge
-                    color="violetPop"
-                    variant="filled"
-                    leftSection={<IconMapPin size={12} />}
-                  >
-                    Microcentro, CABA
                   </Badge>
                 </Group>
                 <Title
@@ -366,7 +450,7 @@ export default function Home() {
                   <br />
                   <VioletInTitle>tu destino.</VioletInTitle>
                 </Title>
-                <Text c="slate.6" lh={1.8} maw={610} style={{ overflowWrap: "anywhere" }}>
+                <Text c="slate.6" maw={610} style={{ ...delicateStyle, overflowWrap: "anywhere" }}>
                   ¿Sentís que tu pasado o tus circunstancias actuales definen tu futuro? A menudo nos convencemos de que las cosas "no son así", pero la realidad es que tenés el poder de transformar tu presente. Porque tu historia no es tu destino, es simplemente el lugar desde donde hoy podés elegir un camino diferente.
                 </Text>
                 <Stack gap="md" w="100%" hiddenFrom="sm">
@@ -377,6 +461,7 @@ export default function Home() {
                     size="lg"
                     radius="xl"
                     fullWidth
+                    styles={{ root: kickerStyle }}
                   >
                     Agendar sesión inicial
                   </Button>
@@ -387,6 +472,7 @@ export default function Home() {
                     size="lg"
                     radius="xl"
                     fullWidth
+                    styles={{ root: kickerStyle }}
                   >
                     Ver enfoque
                   </Button>
@@ -398,6 +484,7 @@ export default function Home() {
                     color="violetPop"
                     size="lg"
                     radius="xl"
+                    styles={{ root: kickerStyle }}
                   >
                     Agendar sesión inicial
                   </Button>
@@ -407,6 +494,7 @@ export default function Home() {
                     variant="default"
                     size="lg"
                     radius="xl"
+                    styles={{ root: kickerStyle }}
                   >
                     Ver enfoque
                   </Button>
@@ -414,7 +502,7 @@ export default function Home() {
               </Stack>
             </Grid.Col>
 
-            <Grid.Col span={{ base: 12, md: 5 }}>
+            <Grid.Col span={{ base: 12, md: 5 }} className="tl-hero-aside">
               <Paper
                 p={{ base: "lg", sm: "xl" }}
                 radius="xl"
@@ -433,7 +521,17 @@ export default function Home() {
                   />
                 </Box>
                 <Stack gap={4} mt="xl" ta="center">
-                  <Text fw={700} size="lg" c="slate.8">
+                  <Text
+                    c="slate.8"
+                    lh={1}
+                    style={{
+                      fontFamily: "var(--font-cormorant), Georgia, serif",
+                      fontSize: rem(26),
+                      fontWeight: 500,
+                      letterSpacing: "0.01em",
+                      fontOpticalSizing: "auto",
+                    }}
+                  >
                     Clr. Thompson Lorena
                   </Text>
                   <Text size="xs" tt="uppercase" c="slate.5" fw={600}>
@@ -441,8 +539,21 @@ export default function Home() {
                   </Text>
                 </Stack>
                 <Paper mt="md" p="sm" radius="md" className="soft-frame-inner">
-                  <Text size="sm" c="slate.6" ta="center">
-                    “El día es <strong>HOY</strong> y el <strong>MOMENTO</strong> ahora. <br></br>Empezamos cuando vos estes lista.”
+                  <Text
+                    c="slate.6"
+                    ta="center"
+                    lh={1.35}
+                    style={{
+                      fontFamily: "var(--font-cormorant), Georgia, serif",
+                      fontSize: rem(16),
+                      fontWeight: 400,
+                      letterSpacing: "0.02em",
+                    }}
+                  >
+                    “El día es <span style={{ fontWeight: 500 }}>HOY</span> y el{" "}
+                    <span style={{ fontWeight: 500 }}>MOMENTO</span> ahora.
+                    <br />
+                    Empezamos cuando vos estés lista.”
                   </Text>
                 </Paper>
               </Paper>
@@ -462,7 +573,7 @@ export default function Home() {
               La protagonista de la transformación, sos vos
             </Badge>
             <Title
-              order={3}
+              order={2}
               c="white"
               ta="center"
               fz={{ base: rem(22), xs: rem(24), sm: rem(27), md: rem(29) }}
@@ -473,7 +584,12 @@ export default function Home() {
               ¿Estás lista para el{" "}
               <VioletInTitle on="light">reencuentro</VioletInTitle>?
             </Title>
-            <Text c="violetPop.1" ta="center" px={{ base: "xs", sm: 0 }} style={{ overflowWrap: "anywhere" }}>
+            <Text
+              c="violetPop.1"
+              ta="center"
+              px={{ base: "xs", sm: 0 }}
+              style={{ ...delicateStyle, overflowWrap: "anywhere" }}
+            >
               No se trata de olvidar lo que viviste, sino de aprender a vivir mejor con ello.<br></br>Hacé click en el botón de abajo y agendamos tu primera sesión. Es momento de que tu historia trabaje a tu favor.
             </Text>
             <Box w="100%" maw={rem(320)} mx="auto" mt="xs">
@@ -485,6 +601,7 @@ export default function Home() {
                 size="lg"
                 radius="xl"
                 fullWidth
+                styles={{ root: kickerStyle }}
               >
                 Coordinar primera sesión
               </Button>
@@ -496,37 +613,27 @@ export default function Home() {
       <SectionShell id="consultora">
         <Grid gap={{ base: "lg", md: "xl" }} align="center">
           <Grid.Col span={{ base: 12, md: 5 }} order={{ base: 2, md: 1 }}>
-            <Paper
-              p={{ base: "md", md: "lg" }}
-              radius="xl"
-              withBorder
-              className="soft-frame tl-video-card"
-              style={{ overflow: "hidden" }}
-            >
               <Box
                 pos="relative"
                 w="100%"
                 mx="auto"
-                maw={{ base: rem(240), sm: rem(260), md: rem(280) }}
+                maw={{ base: rem(280), sm: rem(340), md: rem(420) }}
+                className="tl-video-card"
                 style={{
-                  aspectRatio: "3 / 4",
+                  aspectRatio: "9 / 16",
                   minHeight: rem(200),
-                  borderRadius: rem(14),
+                  borderRadius: rem(18),
                   overflow: "hidden",
-                  boxShadow: "0 4px 20px rgba(103, 79, 163, 0.08)",
-                  background: "var(--mantine-color-slate-2)",
                 }}
               >
                 <video
                   ref={consultoraVideoRef}
-                  src={PRESENTACION_VIDEO_SRC}
+                  poster={PRESENTACION_POSTER_SRC}
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   controls={consultoraVideoPlaying}
-                  muted={!consultoraVideoPlaying}
+                  muted={false}
                   title="Presentación — Lorena Thompson"
-                  onLoadedMetadata={(e) => showConsultoraFirstFrame(e.currentTarget)}
-                  onLoadedData={(e) => showConsultoraFirstFrame(e.currentTarget)}
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -540,7 +647,7 @@ export default function Home() {
                   <Box
                     component="button"
                     type="button"
-                    onClick={() => setConsultoraVideoPlaying(true)}
+                    onClick={playConsultoraVideo}
                     aria-label="Reproducir video de presentación"
                     style={{
                       position: "absolute",
@@ -551,8 +658,7 @@ export default function Home() {
                       cursor: "pointer",
                       border: "none",
                       padding: 0,
-                      background:
-                        "linear-gradient(180deg, rgba(15,23,42,0.08) 0%, rgba(15,23,42,0.28) 100%)",
+                      background: "transparent",
                     }}
                   >
                     <Box
@@ -562,9 +668,9 @@ export default function Home() {
                         borderRadius: "50%",
                         display: "grid",
                         placeItems: "center",
-                        background: "rgba(255,255,255,0.92)",
+                        background: "rgba(255,255,255,0.62)",
                         boxShadow:
-                          "0 8px 28px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(255,255,255,0.5)",
+                          "0 8px 28px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255,255,255,0.35)",
                       }}
                     >
                       <IconPlayerPlayFilled
@@ -577,7 +683,6 @@ export default function Home() {
                   </Box>
                 )}
               </Box>
-            </Paper>
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 7 }} order={{ base: 1, md: 2 }}>
             <Badge
@@ -601,7 +706,7 @@ export default function Home() {
                 <span style={{ fontSize: "0.84em" }}>COUNSELING.</span>
               </VioletInTitle>
             </Title>
-            <Text c="slate.6" lh={1.75} style={{ overflowWrap: "anywhere" }}>
+            <Text c="slate.6" style={{ ...delicateStyle, overflowWrap: "anywhere" }}>
               Soy Lorena Thompson, y desde la Consultoría Psicológica, mi propósito es brindarte un espacio de escucha genuina y herramientas concretas. Mi enfoque humanista, está diseñado para que logres reencontrarte con tus propios recursos, superes esos bloqueos que te detienen y empieces a tomar acciones reales hacia el bienestar que buscás.
             </Text>
             <Grid mt="md" gap="sm">
@@ -612,11 +717,11 @@ export default function Home() {
                       size={15}
                       color="var(--mantine-color-violetPop-6)"
                     />
-                    <Text fw={700} c="slate.8">
+                    <Text c="slate.8" style={kickerStyle}>
                       Escucha activa
                     </Text>
                   </Group>
-                  <Text size="sm" c="slate.6">
+                  <Text c="slate.6" mt={8} style={fineSansStyle}>
                     Un espacio profesional para vos.
                   </Text>
                 </Paper>
@@ -628,11 +733,11 @@ export default function Home() {
                       size={15}
                       color="var(--mantine-color-violetPop-6)"
                     />
-                    <Text fw={700} c="slate.8">
+                    <Text c="slate.8" style={kickerStyle}>
                       Transformación
                     </Text>
                   </Group>
-                  <Text size="sm" c="slate.6">
+                  <Text c="slate.6" mt={8} style={fineSansStyle}>
                     A tu ritmo y con objetivos claros.
                   </Text>
                 </Paper>
@@ -655,20 +760,25 @@ export default function Home() {
             Tu <VioletInTitle>proceso</VioletInTitle>, tu{" "}
             <VioletInTitle>ritmo</VioletInTitle>
           </Title>
-          <Text c="slate.6" ta="center" style={{ overflowWrap: "anywhere" }}>
+          <Text c="slate.6" ta="center" style={{ ...delicateStyle, overflowWrap: "anywhere" }}>
             Un acompañamiento de escucha, empático y sin juicios.
           </Text>
         </Stack>
-        <Box className="proceso-pasos-wrap" pos="relative">
+        <Box
+          ref={procesoRef}
+          className={`proceso-pasos-wrap${procesoVisible ? " is-visible" : ""}`}
+          pos="relative"
+        >
           <Box className="proceso-pasos-connector proceso-pasos-connector--a" aria-hidden />
           <Box className="proceso-pasos-connector proceso-pasos-connector--b" aria-hidden />
           <Box className="proceso-pasos-connector proceso-pasos-connector--c" aria-hidden />
           <Grid gap="md" className="proceso-pasos-grid">
-          {PASOS.map((paso) => (
+          {PASOS.map((paso, index) => (
             <Grid.Col
               key={paso.n}
               span={{ base: 12, sm: 6, md: 3 }}
               className="proceso-paso-col"
+              style={{ animationDelay: `${index * 0.85}s` }}
             >
               <Stack align="center" gap={8} pos="relative" style={{ zIndex: 1 }}>
                 {paso.n === "4" ? (
@@ -721,10 +831,14 @@ export default function Home() {
                     </Text>
                   </Box>
                 )}
-                <Text fw={700} c="slate.8">
+                <Text c="slate.8" style={kickerStyle}>
                   {paso.title}
                 </Text>
-                <Text size="sm" c="slate.6" ta="center">
+                <Text
+                  c="slate.6"
+                  ta="center"
+                  style={fineSansStyle}
+                >
                   {paso.text}
                 </Text>
               </Stack>
@@ -752,14 +866,23 @@ export default function Home() {
           >
             Áreas de <VioletInTitle>Acompañamiento</VioletInTitle>
           </Title>
-          <Text c="slate.6" ta="center" maw={700} style={{ overflowWrap: "anywhere" }}>
+          <Text c="slate.6" ta="center" maw={700} style={{ ...delicateStyle, overflowWrap: "anywhere" }}>
             Un proceso centrado en el desarrollo personal, enfocado en el presente
             y orientado a la acción y bienestar.
           </Text>
         </Stack>
+        <Box
+          ref={areasRef}
+          className={`tl-areas-grid${areasVisible ? " is-visible" : ""}`}
+        >
         <Grid gap={{ base: "md", md: "lg" }}>
-          {AREAS.map((item) => (
-            <Grid.Col key={item.title} span={{ base: 12, md: 4 }}>
+          {AREAS.map((item, index) => (
+            <Grid.Col
+              key={item.title}
+              span={{ base: 12, md: 4 }}
+              className="tl-areas-col"
+              style={{ animationDelay: `${index * 0.22}s` }}
+            >
               <Paper
                 p={{ base: "md", sm: "lg" }}
                 radius="xl"
@@ -774,17 +897,18 @@ export default function Home() {
                       stroke={1.65}
                     />
                   </Box>
-                  <Text fw={700} c="slate.8" style={{ flex: 1, minWidth: 0 }}>
+                  <Text c="slate.8" style={{ ...kickerStyle, flex: 1, minWidth: 0 }}>
                     {item.title}
                   </Text>
                 </Group>
-                <Text c="slate.6" lh={1.7}>
+                <Text c="slate.6" style={delicateStyle}>
                   {item.body}
                 </Text>
               </Paper>
             </Grid.Col>
           ))}
         </Grid>
+        </Box>
       </SectionShell>
 
       <SectionShell id="testimonios">
@@ -799,12 +923,16 @@ export default function Home() {
           >
             <VioletInTitle>Testimonios</VioletInTitle> de Consultantes
           </Title>
-          <Text c="slate.6" ta="center" style={{ overflowWrap: "anywhere" }}>
+          <Text c="slate.6" ta="center" style={{ ...delicateStyle, overflowWrap: "anywhere" }}>
             Transformaciones impulsadas por un espacio de escucha activa y empática.
           </Text>
         </Stack>
+        <Box
+          ref={testimoniosRef}
+          className={`tl-quotes${testimoniosVisible ? " is-visible" : ""}`}
+        >
         <Grid gap={{ base: "md", md: "lg" }}>
-          {TESTIMONIOS.map((item) => (
+          {TESTIMONIOS.map((item, cardIndex) => (
             <Grid.Col key={item.meta} span={{ base: 12, md: 4 }}>
               <Paper
                 p={{ base: "md", sm: "lg" }}
@@ -814,11 +942,14 @@ export default function Home() {
               >
                 <Group gap={4} mb="sm">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <IconStarFilled
+                    <Box
                       key={`${item.meta}-star-${i}`}
-                      size={14}
-                      color="#FACC15"
-                    />
+                      component="span"
+                      className="tl-star"
+                      style={{ animationDelay: `${cardIndex * 0.28 + i * 0.08}s` }}
+                    >
+                      <IconStarFilled size={14} color="#FACC15" />
+                    </Box>
                   ))}
                 </Group>
                 <Text size="sm" c="slate.7" lh={1.75} style={{ overflowWrap: "anywhere" }}>
@@ -831,6 +962,7 @@ export default function Home() {
             </Grid.Col>
           ))}
         </Grid>
+        </Box>
       </SectionShell>
 
       <SectionShell id="faq">
@@ -861,14 +993,33 @@ export default function Home() {
             {FAQ_ITEMS.map((item) => (
               <Accordion.Item key={item.q} value={item.q}>
                 <Accordion.Control>
-                  <Text fw={600} c="slate.8" pr="xs" style={{ overflowWrap: "anywhere" }}>
+                  <Text
+                    c="slate.8"
+                    pr="xs"
+                    style={{
+                      fontFamily: "var(--font-manrope), system-ui, sans-serif",
+                      fontSize: rem(16),
+                      fontWeight: 500,
+                      letterSpacing: "-0.011em",
+                      lineHeight: 1.35,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
                     {item.q}
                   </Text>
                 </Accordion.Control>
                 <Accordion.Panel>
-                  <Text c="slate.6" style={{ overflowWrap: "anywhere" }}>
-                    {item.a}
-                  </Text>
+                  <Stack gap={12} mt={10}>
+                    {item.a.map((paragraph) => (
+                      <Text
+                        key={paragraph}
+                        c="slate.6"
+                        style={{ ...fineSansStyle, lineHeight: 1.55, overflowWrap: "anywhere" }}
+                      >
+                        {paragraph}
+                      </Text>
+                    ))}
+                  </Stack>
                 </Accordion.Panel>
               </Accordion.Item>
             ))}
@@ -889,7 +1040,7 @@ export default function Home() {
             >
               El momento es <VioletInTitle>ahora</VioletInTitle>
             </Title>
-            <Text c="slate.6" ta="center" style={{ overflowWrap: "anywhere" }}>
+            <Text c="slate.6" ta="center" style={{ ...delicateStyle, overflowWrap: "anywhere" }}>
               Empezamos a diseñar tu futuro cuando vos estés lista.
             </Text>
             <Box w="100%" maw={rem(320)} mx="auto" mt="sm">
@@ -900,6 +1051,7 @@ export default function Home() {
                 size="lg"
                 radius="xl"
                 fullWidth
+                styles={{ root: kickerStyle }}
               >
                 Coordinar primera sesión
               </Button>
@@ -922,7 +1074,7 @@ export default function Home() {
               <VioletInTitle>Contacto</VioletInTitle> y{" "}
               <VioletInTitle>Ubicación</VioletInTitle>
             </Title>
-            <Text c="slate.6" mb="lg" style={{ overflowWrap: "anywhere" }}>
+            <Text c="slate.6" mb="lg" style={{ ...delicateStyle, overflowWrap: "anywhere" }}>
               Escribime para coordinar tu primera sesión. Podés contactarme por
               WhatsApp, correo o redes sociales.
             </Text>
@@ -935,7 +1087,7 @@ export default function Home() {
                 className="soft-frame"
                 mb="sm"
               >
-                <Group gap="sm" wrap="nowrap" align="flex-start" justify="flex-start">
+                <Group gap="sm" wrap="nowrap" align="center" justify="flex-start">
                   <Box className="area-acomp-card__icon" aria-hidden="true">
                     {row.icon === "calendar" && (
                       <IconCalendarEvent
@@ -964,16 +1116,15 @@ export default function Home() {
                       href={row.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      fw={400}
                       c="slate.8"
                       underline="hover"
-                      style={{ flex: 1, minWidth: 0 }}
+                      style={{ ...kickerStyle, flex: 1, minWidth: 0 }}
                     >
-                      {row.texto}
+                      <ContactoTexto texto={row.texto} />
                     </Anchor>
                   ) : (
-                    <Text fw={400} c="slate.8" style={{ flex: 1, minWidth: 0 }}>
-                      {row.texto}
+                    <Text c="slate.8" style={{ ...kickerStyle, flex: 1, minWidth: 0 }}>
+                      <ContactoTexto texto={row.texto} />
                     </Text>
                   )}
                 </Group>
@@ -983,14 +1134,45 @@ export default function Home() {
         </Grid>
       </SectionShell>
 
-      <Box py={{ base: "lg", sm: "xl" }} bg="#1d1a2b" className="tl-footer-site">
+      <Box
+        pt={{ base: "lg", sm: "xl" }}
+        pb={rem(6)}
+        bg="#1d1a2b"
+        className="tl-footer-site"
+      >
         <Container size="lg" px={{ base: "xs", sm: "md" }}>
-          <Stack gap={2}>
-            <Text fw={700} c="white">
-              Clr. Thompson Lorena
+          <Stack gap={2} align="center" ta="center">
+            <Text
+              c="white"
+              style={{
+                fontFamily: "var(--font-cormorant), Georgia, serif",
+                fontWeight: 700,
+                fontSize: rem(22),
+                lineHeight: 1.06,
+                letterSpacing: "-0.03em",
+                WebkitFontSmoothing: "antialiased",
+                WebkitTextStroke: "0.36px currentColor",
+              }}
+            >
+              Counselor Thompson Lorena
             </Text>
-            <Text size="sm" c="violetPop.2">
+            <Text c="white" mt={10} style={{ ...kickerStyle, fontWeight: 400, fontSize: rem(12) }}>
               Consultora Psicológica · Desarrollo personal y bienestar
+            </Text>
+            <Text mt={22} tt="uppercase" c="rgba(255,255,255,0.48)" fz={rem(10)} lh={1.3}>
+              Sitio web creado por:{" "}
+              <Anchor
+                href={SITE_CREATOR_URL}
+                target="_blank"
+                rel="author noopener noreferrer"
+                c="white"
+                underline="hover"
+                fw={600}
+                fz={rem(10)}
+                lh={1.3}
+              >
+                Lucas Riera
+              </Anchor>
             </Text>
           </Stack>
         </Container>
@@ -1003,34 +1185,36 @@ export default function Home() {
         rel="noopener noreferrer"
         aria-label={`Abrir WhatsApp, número ${WHATSAPP_ARIA_PHONE}`}
         className="wa-floating-btn"
-        leftSection={<IconBrandWhatsapp size={20} stroke={1.5} />}
+        leftSection={<IconBrandWhatsapp size={26} stroke={1.6} />}
         size="md"
         radius="xl"
         styles={{
           root: {
             position: "fixed",
-            bottom: "max(16px, env(safe-area-inset-bottom, 0px) + 12px)",
-            right: "max(16px, env(safe-area-inset-right, 0px) + 12px)",
+            bottom: "max(18px, env(safe-area-inset-bottom, 0px) + 14px)",
+            right: "max(18px, env(safe-area-inset-right, 0px) + 14px)",
             zIndex: 200,
-            backgroundColor: "#25D366",
+            width: 56,
+            height: 56,
+            minWidth: 56,
+            minHeight: 56,
+            padding: 0,
+            backgroundColor: "transparent",
+            backgroundImage:
+              "linear-gradient(180deg, rgba(67, 229, 127, 0.88) 0%, rgba(37, 211, 102, 0.84) 55%, rgba(22, 184, 84, 0.88) 100%)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
             color: "#fff",
-            paddingInline: 18,
-            minHeight: 44,
-            fontWeight: 600,
-            border: "1px solid rgba(255, 255, 255, 0.22)",
+            border: "1px solid rgba(255, 255, 255, 0.45)",
+            boxShadow:
+              "0 12px 28px rgba(18, 140, 68, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45)",
             transition: "transform 0.25s cubic-bezier(0.33, 1.3, 0.64, 1), filter 0.2s ease",
-            "&:hover": {
-              backgroundColor: "#20BD5C",
-              color: "#fff",
-              filter: "brightness(1.05)",
-              transform: "translateY(-3px) scale(1.02)",
-            },
-            "&:active": { transform: "translateY(-1px) scale(0.98)" },
+          },
+          section: {
+            margin: 0,
           },
         }}
-      >
-        {WHATSAPP_FAB_TEXT}
-      </Button>
+      />
     </Box>
   );
 }

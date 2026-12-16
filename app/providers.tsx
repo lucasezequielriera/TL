@@ -61,20 +61,27 @@ const slate: MantineColorsTuple = [
   "#0f172a",
 ];
 
-function buttonStyles(theme: MantineTheme, props: ButtonProps) {
+function buttonFlags(props: ButtonProps) {
   const variant = props.variant ?? "filled";
   const color = props.color;
   const cn = props.className;
-  const isWaFab =
-    (typeof cn === "string" && cn.includes("wa-floating-btn")) ||
-    (Array.isArray(cn) &&
-      cn.some((c) => typeof c === "string" && c.includes("wa-floating-btn")));
+  const classNames = [
+    ...(typeof cn === "string" ? [cn] : []),
+    ...(Array.isArray(cn) ? cn.filter((c): c is string => typeof c === "string") : []),
+  ];
+  const isWaFab = classNames.some((c) => c.includes("wa-floating-btn"));
+  const isNavCta = classNames.some((c) => c.includes("tl-nav-cta"));
   const isVioletFilled =
     variant === "filled" &&
     (color === "violetPop" || color === undefined) &&
     !isWaFab;
   const isWhiteFilled = variant === "filled" && color === "white";
   const isDefault = variant === "default";
+  return { isWaFab, isNavCta, isVioletFilled, isWhiteFilled, isDefault };
+}
+
+function buttonStyles(_theme: MantineTheme, props: ButtonProps) {
+  const { isNavCta } = buttonFlags(props);
 
   return {
     root: {
@@ -84,76 +91,27 @@ function buttonStyles(theme: MantineTheme, props: ButtonProps) {
       position: "relative" as const,
       overflow: "hidden" as const,
       transition:
-        "transform 0.32s cubic-bezier(0.33, 1.3, 0.64, 1), box-shadow 0.35s ease, filter 0.25s ease, border-color 0.25s ease",
-      "&:not(.wa-floating-btn):hover:not([data-disabled])": {
-        transform: "translateY(-2px)",
-      },
-      "&:not(.wa-floating-btn):active:not([data-disabled])": {
-        transform: "translateY(-1px) scale(0.985)",
-        transitionDuration: "0.12s",
-      },
-      ...(isVioletFilled && {
-        backgroundImage: `linear-gradient(
-          168deg,
-          ${theme.colors.violetPop[5]} 0%,
-          ${theme.colors.violetPop[6]} 42%,
-          ${theme.colors.violetPop[7]} 100%
-        )`,
-        border: "1px solid rgba(255, 255, 255, 0.14)",
+        "transform 0.32s cubic-bezier(0.33, 1.3, 0.64, 1), box-shadow 0.35s ease, filter 0.25s ease, border-color 0.25s ease, background-color 0.25s ease",
+      ...(isNavCta && {
+        height: rem(32),
+        minHeight: rem(32),
+        paddingInline: rem(14),
+        fontSize: rem(13),
+        fontWeight: 500,
+        letterSpacing: "0.04em",
+        textTransform: "uppercase" as const,
         boxShadow:
-          "0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 -1px 0 rgba(45, 30, 75, 0.08) inset, 0 6px 24px -4px rgba(79, 52, 120, 0.2), 0 2px 6px -2px rgba(103, 79, 163, 0.12)",
-        "&:hover:not([data-disabled])": {
-          backgroundImage: `linear-gradient(
-            168deg,
-            ${theme.colors.violetPop[6]} 0%,
-            ${theme.colors.violetPop[7]} 55%,
-            ${theme.colors.violetPop[8]} 100%
-          )`,
-          border: "1px solid rgba(255, 255, 255, 0.2)",
-          boxShadow:
-            "0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 -1px 0 rgba(45, 30, 75, 0.06) inset, 0 10px 32px -6px rgba(79, 52, 120, 0.26), 0 4px 12px -2px rgba(103, 79, 163, 0.14)",
-          filter: "brightness(1.015) saturate(1.03)",
-        },
-      }),
-      ...(isWhiteFilled && {
-        backgroundColor: "#ffffff",
-        color: theme.colors.violetPop[8],
-        boxShadow:
-          "0 6px 24px rgba(29, 26, 43, 0.22), 0 1px 0 rgba(255, 255, 255, 0.95) inset",
-        border: "1px solid rgba(255, 255, 255, 0.65)",
-        "&:hover:not([data-disabled])": {
-          backgroundColor: "#f6f4ff",
-          color: theme.colors.violetPop[9],
-          borderColor: "rgba(255, 255, 255, 0.9)",
-          boxShadow:
-            "0 10px 34px rgba(29, 26, 43, 0.26), 0 1px 0 rgba(255, 255, 255, 1) inset",
-        },
-      }),
-      ...(isDefault && {
-        borderWidth: rem(1.5),
-        borderColor: "rgba(100, 116, 139, 0.35)",
-        backgroundColor: "rgba(255, 255, 255, 0.72)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
-        boxShadow: "0 2px 12px rgba(58, 115, 203, 0.08)",
-        "&:hover:not([data-disabled])": {
-          borderColor: "var(--mantine-color-violetPop-4)",
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
-          boxShadow:
-            "0 6px 20px rgba(103, 79, 163, 0.14), 0 0 0 1px rgba(164, 124, 233, 0.12)",
-        },
+          "0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 4px 14px -6px rgba(79, 52, 120, 0.45)",
       }),
     },
     label: {
       position: "relative" as const,
       zIndex: 1,
-      ...(isWhiteFilled && { color: "inherit" }),
     },
     inner: { position: "relative" as const, zIndex: 1 },
     section: {
       position: "relative" as const,
       zIndex: 1,
-      ...(isWhiteFilled && { color: "inherit" }),
     },
   };
 }
@@ -192,7 +150,19 @@ const theme = createTheme({
       defaultProps: {
         radius: "xl",
         size: "md",
-        classNames: { root: "tl-btn" },
+      },
+      classNames: (_theme, props) => {
+        const { isVioletFilled, isWhiteFilled, isDefault } = buttonFlags(props);
+        return {
+          root: [
+            "tl-btn",
+            isVioletFilled ? "tl-btn-violet" : "",
+            isWhiteFilled ? "tl-btn-white" : "",
+            isDefault ? "tl-btn-default" : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+        };
       },
       styles: buttonStyles,
     },

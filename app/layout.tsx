@@ -6,6 +6,8 @@ import "./globals.css";
 import { SiteJsonLd } from "@/components/seo/SiteJsonLd";
 import {
   GOOGLE_SITE_VERIFICATION,
+  SITE_CREATOR_NAME,
+  SITE_CREATOR_URL,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
   SITE_NAME,
@@ -43,9 +45,12 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_SHORT_NAME,
   keywords: SITE_KEYWORDS,
-  authors: [{ name: "Lorena Thompson", url: canonicalRoot }],
-  creator: "Lorena Thompson",
-  publisher: "Lorena Thompson",
+  authors: [
+    { name: "Lorena Thompson", url: canonicalRoot },
+    { name: SITE_CREATOR_NAME, url: SITE_CREATOR_URL },
+  ],
+  creator: SITE_CREATOR_NAME,
+  publisher: SITE_SHORT_NAME,
   formatDetection: {
     email: false,
     address: false,
