@@ -151,7 +151,7 @@ const theme = createTheme({
         radius: "xl",
         size: "md",
       },
-      classNames: (_theme, props) => {
+      classNames: (_theme: MantineTheme, props: ButtonProps) => {
         const { isVioletFilled, isWhiteFilled, isDefault } = buttonFlags(props);
         return {
           root: [
